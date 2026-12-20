@@ -22,6 +22,26 @@ class StreamReport:
     def text(self) -> str:
         return "".join(self.chunks)
 
+    def checked_text(self, final) -> str:
+        """本课只接收单次纯文本回答。保留原始空白用于逐字核对。"""
+        if (
+            self.terminal != "response.completed"
+            or final is None
+            or final.status != "completed"
+        ):
+            raise ValueError(f"{self.terminal} {self.detail}".strip())
+        for item in final.output:
+            if item.type == "message" and any(
+                part.type == "refusal" for part in item.content
+            ):
+                raise ValueError("模型拒答")
+        text = final.output_text
+        if not text.strip():
+            raise ValueError("没有正文")
+        if self.text != text:
+            raise ValueError("拼接结果与最终正文不一致")
+        return text
+
 
 def observe(events, start: float, *, emit=None, clock=perf_counter) -> StreamReport:
     """只累加新增正文。传入固定时钟和事件序列就可以离线测试。"""

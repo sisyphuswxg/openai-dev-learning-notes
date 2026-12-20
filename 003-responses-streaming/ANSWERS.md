@@ -1,29 +1,38 @@
-# 003 流式输出 · 参考答案
+# 03 流式输出 · 参考答案
 
 ## 自测问题
 
-### 1. 为什么要分开记三个时间点？
+### 1. 用户等了多久才看到正文
 
-`response.created` 表示响应已创建。第一个非空 `response.output_text.delta` 到来时，用户才有文字可读。`response.completed` 才表示整次生成完成。[计时脚本](02_stream_events_and_metrics.py)还记录了读完整条流的耗时，方便判断预览让用户少等了多久。
+用户等了 **0.8 秒**才看到正文，比等到生成完成再显示提前了 **1.2 秒**，即 `2.0 - 0.8`。
 
-### 2. 打印增量后再打印 done 会发生什么？
+`response.created` 只表示响应已经创建。到 0.1 秒时还没有文字可以显示。要衡量用户何时开始阅读，得记录第一个非空文字片段到达的时间。要衡量整次生成何时完成，还要单独记录 `response.completed`。
 
-同一正文会显示两遍。比如两个增量分别是“联”和“网后”，随后 `response.output_text.done` 带着“联网后”。全部追加会得到“联网后联网后”。只追加增量，把完整文本留作核对。
+### 2. 预览里为什么会有重复的文字
 
-### 3. 哪些信号容易让程序误判成功？
+用户会看到“联网后联网后”。两个增量拼起来已经是“联网后”，最后一条事件又带回了同一段完整文字。
 
-[输出上限为 20 的实验](demo-output.txt)里，已经收到了 17 次文字增量，还出现了 `response.output_text.done`、`response.content_part.done` 和 `response.output_item.done`。这些只说明局部内容结束。整次响应最终是 `response.incomplete`，原因为 `max_output_tokens`，预览不能作为完整回答保存。
+显示时只追加 `delta` 里的新增文字。把 `done` 里的全文单独保留，与已经拼好的文字比较。这样既能检查拼接结果，也不会重复显示。
+
+### 3. 收到 done 就能保存吗
+
+保存按钮应保持关闭。最后的 `response.incomplete` 表示整次生成没有完成，原因 `max_output_tokens` 说明输出额度已用完。
+
+前三个 `done` 依次表示这段文字、这个内容块和这个输出条目结束。三条通知都只说明局部状态。即使已有 17 个片段，也可能只拼出半句话。可以保留预览并提示用户回答被截断。[截断实验的事件记录](demo-output.txt)
 
 ## 动手练习
 
 在[本课目录](README.md)运行以下独立片段。后两题用构造的事件调用[实际观察器](stream_metrics.py)，无需网络。
 
-### 1. 拼接正文
+### 1. 保留片段里的空格和换行
 
 ```python
-parts = ["联", "网后"]
-assert "".join(parts) == "联网后"
+parts = ["第 1", " 条", "\n待核实"]
+assert "".join(parts) == "第 1 条\n待核实"
+assert "".join(part.strip() for part in parts) == "第 1条待核实"
 ```
+
+第二段的空格和第三段的换行都属于正文。可以在拼完后用 `text.strip()` 检查整段是否为空，显示和比对时仍然用原文。
 
 ### 2. 只预览前六个字符
 
@@ -53,7 +62,9 @@ events = [
     Event(type="response.output_text.delta", delta=part)
     for part in ["联网", "后重复上传", "，已修复"]
 ]
-events.append(Event(type="response.completed", response=Event(usage=Event(output_tokens=9))))
+events.append(
+    Event(type="response.completed", response=Event(usage=Event(output_tokens=9)))
+)
 screen = []
 report = observe(events, perf_counter(), emit=preview(6, screen.append))
 
@@ -65,25 +76,44 @@ assert report.usage.output_tokens == 9
 
 这里的 9 是模拟用量。把 `preview` 放进计时脚本，把 `emit=display` 改成 `emit=preview(6, display)` 即可限制终端预览。显示更少不会减少服务端生成的 Token。
 
-### 3. 有预览却没有完成信号
+### 3. 迭代抛出异常后保留预览
 
 ```python
 from time import perf_counter
 from types import SimpleNamespace as Event
+from unittest.mock import Mock
 
 from stream_metrics import observe
 
-screen = []
-events = [
-    Event(type="response.output_text.delta", delta="半句"),
-    Event(type="response.output_text.done", text="半句"),
-]
-report = observe(events, perf_counter(), emit=screen.append)
-can_save = report.terminal == "response.completed" and bool(report.text.strip())
 
-assert screen == ["半句"]
-assert report.terminal == "未收到终态"
-assert not can_save
+def interrupted():
+    yield Event(type="response.output_text.delta", delta="半句")
+    raise ConnectionError("离线模拟")
+
+
+screen = []
+save = Mock()
+
+
+def consume(events, get_final):
+    try:
+        report = observe(events, perf_counter(), emit=screen.append)
+        final = get_final() if report.terminal == "response.completed" else None
+        text = report.checked_text(final)
+    except ConnectionError:
+        screen.append("连接中断")
+    except ValueError:
+        screen.append("回答未确认")
+    else:
+        save(text)
+
+
+get_final = Mock()
+consume(interrupted(), get_final)
+get_final.assert_not_called()
+
+assert screen == ["半句", "连接中断"]
+save.assert_not_called()
 ```
 
-这里用提前结束的事件列表模拟缺失终态。真实网络也可能直接抛出异常，异常分支同样要保持未保存状态。另见[事件顺序测试](tests/test_lesson003.py)。
+迭代抛错时，`observe` 没有返回报告。已经交给 `screen.append` 的片段仍然保留在外层列表中。正常耗尽但没有收到终态是另一种情况，另见[事件顺序测试](tests/test_lesson003.py)。

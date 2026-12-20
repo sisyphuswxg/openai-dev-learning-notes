@@ -1,12 +1,19 @@
-$ uv run --locked pytest -q -rA
-.......                                                                  [100%]
-==================================== PASSES ====================================
-=========================== short test summary info ============================
+第 03 篇 · 2026-12-20 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
 PASSED tests/test_lesson003.py::test_first_nonempty_delta_and_no_duplicate_done
 PASSED tests/test_lesson003.py::test_partial_text_is_preview_only
+PASSED tests/test_lesson003.py::test_completed_but_unusable[ -\u6ca1\u6709\u6b63\u6587]
+PASSED tests/test_lesson003.py::test_completed_but_unusable[\u53e6\u4e00\u6bb5\u6587\u5b57-\u4e0d\u4e00\u81f4]
+PASSED tests/test_lesson003.py::test_refusal_with_completed_status
+PASSED tests/test_lesson003.py::test_truncated_text_retains_usage_only
 PASSED tests/test_lesson003.py::test_failure_without_text[response.incomplete]
 PASSED tests/test_lesson003.py::test_failure_without_text[response.failed]
 PASSED tests/test_lesson003.py::test_failure_without_text[error]
+PASSED tests/test_lesson003.py::test_same_preview_different_outcomes
+SKIPPED [1] tests/test_lesson003.py:101: 未配置密钥或只运行离线测试
+SKIPPED [1] tests/test_lesson003.py:115: 未配置密钥或只运行离线测试
+10 passed, 2 skipped in 0.37s
+
+此前已通过的真实 API 联调（本轮未重复请求）
 PASSED tests/test_lesson003.py::test_live_final_matches_preview
 PASSED tests/test_lesson003.py::test_live_beta_stream
-7 passed in 4.61s

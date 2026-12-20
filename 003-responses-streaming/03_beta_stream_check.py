@@ -1,4 +1,4 @@
-"""可选对照，只核对本次 Beta 流收到的文本和终态。"""
+"""核对 Beta 入口返回的流式文本和最终状态。"""
 
 from time import perf_counter
 
@@ -16,9 +16,10 @@ def main() -> None:
     ) as stream:
         report = observe(stream, start)
     print("Beta 事件", " → ".join(report.sequence))
-    print(
-        report.terminal, report.text if report.terminal == "response.completed" else report.detail
-    )
+    if report.terminal == "response.completed" and report.text.strip():
+        print(report.terminal, report.text)
+    else:
+        print("无可用正文", report.terminal, report.detail)
 
 
 if __name__ == "__main__":

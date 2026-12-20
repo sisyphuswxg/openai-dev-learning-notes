@@ -1,6 +1,7 @@
 """可重复的事件顺序测试 + 两种流入口的联调。"""
 
 import os
+import runpy
 from time import perf_counter
 from types import SimpleNamespace
 
@@ -45,6 +46,46 @@ def test_partial_text_is_preview_only():
     report = observe(events, perf_counter())
     assert report.text == "半句"
     assert report.terminal == "未收到终态"
+    with pytest.raises(ValueError, match="未收到终态"):
+        report.checked_text(None)
+
+
+@pytest.mark.parametrize("text,reason", [(" ", "没有正文"), ("另一段文字", "不一致")])
+def test_completed_but_unusable(text, reason):
+    final = SimpleNamespace(status="completed", output=[], output_text=text, usage=None)
+    events = [
+        event("response.output_text.delta", delta="草稿"),
+        event("response.completed", response=final),
+    ]
+    report = observe(events, perf_counter())
+    with pytest.raises(ValueError, match=reason):
+        report.checked_text(final)
+
+
+def test_refusal_with_completed_status():
+    refusal = SimpleNamespace(type="refusal")
+    message = SimpleNamespace(type="message", content=[refusal])
+    final = SimpleNamespace(
+        status="completed", output=[message], output_text="", usage=None
+    )
+    report = observe([event("response.completed", response=final)], perf_counter())
+    with pytest.raises(ValueError, match="拒答"):
+        report.checked_text(final)
+
+
+def test_truncated_text_retains_usage_only():
+    response = SimpleNamespace(
+        usage=20, incomplete_details=SimpleNamespace(reason="max_output_tokens")
+    )
+    events = [
+        event("response.output_text.delta", delta="第 1"),
+        event("response.output_text.done", text="第 1"),
+        event("response.incomplete", response=response),
+    ]
+    report = observe(events, perf_counter())
+    assert report.text == "第 1" and report.usage == 20
+    with pytest.raises(ValueError, match="max_output_tokens"):
+        report.checked_text(None)
 
 
 @pytest.mark.parametrize("kind", ["response.incomplete", "response.failed", "error"])
@@ -61,10 +102,12 @@ def test_failure_without_text(kind):
 def test_live_final_matches_preview():
     client = OpenAI()
     start = perf_counter()
-    with client.responses.stream(model="gpt-5.4-mini", input="用一句中文解释 API。") as stream:
+    with client.responses.stream(
+        model="gpt-5.4-mini", input="用一句中文解释 API。"
+    ) as stream:
         report = observe(stream, start)
         assert report.terminal == "response.completed"
-        assert report.text == stream.get_final_response().output_text != ""
+        assert report.checked_text(stream.get_final_response()) == report.text != ""
     assert 0 <= report.first_ms <= report.total_ms
     assert report.usage.total_tokens > 0
 
@@ -78,3 +121,11 @@ def test_live_beta_stream():
     ) as stream:
         report = observe(stream, start)
     assert report.terminal == "response.completed" and report.text.strip()
+
+
+def test_same_preview_different_outcomes(capsys):
+    runpy.run_module("00_preview", run_name="__main__")
+    output = capsys.readouterr().out
+    assert output.count("屏幕显示 登录失败") == 2
+    assert output.count("这一段结束") == 2
+    assert output.count("整次生成完成") == output.count("生成没完成") == 1

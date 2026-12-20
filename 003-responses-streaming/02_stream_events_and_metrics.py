@@ -15,6 +15,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=320, help="最大输出 Token 数")
     args = parser.parse_args()
+    if args.limit < 16:
+        parser.error("本例输出上限至少为 16 Token")
     client = OpenAI()
     start = perf_counter()
     with client.responses.stream(
@@ -24,7 +26,11 @@ def main() -> None:
         max_output_tokens=args.limit,
     ) as stream:
         report = observe(stream, start, emit=display)
-        final = stream.get_final_response() if report.terminal == "response.completed" else None
+        final = (
+            stream.get_final_response()
+            if report.terminal == "response.completed"
+            else None
+        )
 
     print("\n事件顺序（相邻同类合并）", " → ".join(report.sequence))
     print("前四段", report.chunks[:4])
@@ -33,10 +39,12 @@ def main() -> None:
     print(f"首段正文 {first}，读完事件流 {report.total_ms:.0f} ms")
     if report.usage:
         print("输出 Token", report.usage.output_tokens)
-    if final is None:
-        print("预览不可用", report.terminal, report.detail)
-    else:
-        print("拼接结果与最终正文一致", report.text == final.output_text)
+    try:
+        answer = report.checked_text(final)
+    except ValueError as error:
+        print("预览不可用", error)
+        return
+    print(f"拼接结果与最终正文一致，共 {len(answer)} 个字符，可交给人工审核")
 
 
 if __name__ == "__main__":

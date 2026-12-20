@@ -1,5 +1,19 @@
-2026-12-20 · 003 真实 API 演示
-按教程顺序列出，省略 uv 缓存选项和行尾空格。
+第 03 篇 · 离线入门实验
+
+$ uv run --locked python 00_preview.py
+第一次
+屏幕显示 登录
+屏幕显示 登录失败
+这一段结束，继续等整次结果
+整次生成完成，可以核对全文
+第二次
+屏幕显示 登录
+屏幕显示 登录失败
+这一段结束，继续等整次结果
+生成没完成，只留预览
+
+2026-12-20 · 此前真实 API 调用摘录
+按教程顺序列出。命令统一写为 uv 形式，省略行尾空格。
 
 $ uv run --locked python 01_basic_stream.py
 因为“登录失败”描述的是一个现象或问题，而“已修复登录失败”是在宣称这个问题已经被解决了，两者语义不同，不能直接等同。
@@ -7,36 +21,33 @@ $ uv run --locked python 01_basic_stream.py
 生成完成
 
 $ uv run --locked python 02_stream_events_and_metrics.py
-以下按“可发布 / 还需证据”逐条审核：
+逐条审核如下：
 
-1. **① 登录失败。**
-   - **结论：还需证据**
-   - **理由：** 这是负面问题描述，发布中通常不能直接写“登录失败”而不说明范围、复现条件和是否已修复，容易造成误解。
+1. **“登录失败。”**
+   - **结论：不能发布**
+   - **理由：** 这是明显的负面描述，且没有修复结果或证据支撑，不能作为可发布内容。
 
-2. **② 已修复离线写日记后联网时重复上传。**
+2. **“已修复离线写日记后联网时重复上传。”**
    - **结论：可以发布**
-   - **理由：** 这是明确的修复说明，表达了问题场景和处理结果，适合作为发版内容。
+   - **理由：** 这是明确的修复描述，表达清晰，但若作为正式发版说明，最好补充复现验证或测试结果作为证据。
 
-3. **③ 导出似乎更快了。**
-   - **结论：还需证据**
-   - **理由：** “似乎”属于主观感受，缺少性能数据或对比结果，不能直接作为发布结论。
-
-如果你愿意，我也可以把这三条改写成更适合发版公告的正式表述。
+3. **“导出似乎更快了。”**
+   - **结论：还需要证据**
+   - **理由：** “似乎”属于主观判断，没有量化数据或对比测试，不能直接作为发布结论。
 事件顺序（相邻同类合并） response.created → response.in_progress → response.output_item.added → response.content_part.added → response.output_text.delta → response.output_text.done → response.content_part.done → response.output_item.done → response.completed
-前四段 ['以下', '按', '“', '可']
-文本增量次数 222
-首段正文 1595 ms，读完事件流 2542 ms
-输出 Token 226
-拼接结果与最终正文一致 True
+前四段 ['逐', '条', '审核', '如下']
+文本增量次数 179
+首段正文 2208 ms，读完事件流 2899 ms
+输出 Token 183
+拼接结果与最终正文一致，共 287 个字符，可交给人工审核
 
 $ uv run --locked python 02_stream_events_and_metrics.py --limit 20
-下面按“可以发布 / 还需要证据”逐条审核：
-
-1
+1. **① 登录失败**
+   - **可发布/不可发布：
 事件顺序（相邻同类合并） response.created → response.in_progress → response.output_item.added → response.content_part.added → response.output_text.delta → response.output_text.done → response.content_part.done → response.output_item.done → response.incomplete
-前四段 ['下面', '按', '“', '可以']
+前四段 ['1', '.', ' **', '①']
 文本增量次数 17
-首段正文 1712 ms，读完事件流 1877 ms
+首段正文 1909 ms，读完事件流 2093 ms
 输出 Token 20
 预览不可用 response.incomplete max_output_tokens
 
