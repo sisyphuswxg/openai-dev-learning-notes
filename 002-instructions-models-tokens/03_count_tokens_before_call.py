@@ -1,6 +1,13 @@
 """先演示输入超限，再批准同一份请求。"""
 
-from model_catalog import RULE, ask_if_under_budget, estimate_usd, result_text
+from model_catalog import (
+    FIXED_NOTE,
+    RULE,
+    ask_if_under_budget,
+    estimate_usd,
+    result_text,
+    usage_estimate,
+)
 from openai import OpenAI
 
 
@@ -9,17 +16,29 @@ def main() -> None:
     request = {
         "model": "gpt-5.4-mini",
         "instructions": RULE,
-        "input": "已修复离线写日记后恢复联网时重复上传的问题。",
+        "input": FIXED_NOTE,
     }
     try:
         ask_if_under_budget(client, request, max_input=1, max_output=80)
     except ValueError as error:
         print(error)
 
-    count, response = ask_if_under_budget(client, request, max_input=256, max_output=80)
+    limit = 80
+    count, response = ask_if_under_budget(
+        client, request, max_input=256, max_output=limit
+    )
     print("生成前输入计数", count)
-    print(f"按输出用满 80 个估算 ${estimate_usd(request['model'], count, 80):.8f}")
-    print("实际输入", response.usage.input_tokens if response.usage else "未知")
+    print(
+        f"按输出用满 {limit} 个估算 ${estimate_usd(request['model'], count, limit):.8f}"
+    )
+    if response.usage:
+        print(
+            "实际输入",
+            response.usage.input_tokens,
+            "实际输出",
+            response.usage.output_tokens,
+        )
+    print(usage_estimate(response))
     print(result_text(response))
 
     # 仅用于本课对照，正常调用无需再算一次。

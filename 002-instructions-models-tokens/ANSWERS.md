@@ -1,63 +1,73 @@
-# 002 指令、选模型和预算 · 参考答案
+# 02 参考答案
 
 ## 自测问题
 
-### 1. B 组的文案为什么不合格？
+### 1. 用户输入与写作规则
 
-原工单只有“登录失败”。[B 组的文案](demo-output.txt)补上了“已修复”，还建议用户重试。工单没有给出修复证据。验收时先检查事实，再看文案是否通顺。按 C 组的规则，这张工单应返回“待核实”。
+把原来的 `input="登录失败"` 改成 `input="无法导出照片"`，保留 `instructions` 的内容。
 
-### 2. 为什么温度降低可能让错误更稳定？
+`input` 放这次要处理的记录，`instructions` 放团队的写作规则。明天换了记录，规则仍然适用。两次请求彼此独立，所以明天调用 `create()` 时仍要把同一条规则传进去。
 
-假设给定上下文后，模型本来就更倾向于接着写“已修复”。降低温度会让高概率候选更占优势，却没有提供新的工单证据。要解决这个误报，先明确证据不足时的处理规则，再用反例验证。
+### 2. 如何判断模型是否正确理解了指令
 
-### 3. 输入量刚好等于上限时会生成吗？
+| 开发记录 | 模型回答 | 判断 | 理由 |
+|---|---|---|---|
+| 登录失败 | 待核实 | 符合 | 记录只描述了问题，没有交代是否已修复。 |
+| 登录失败，已修复。 | 待核实 | 不符合 | 记录明确写了“已修复”，这时应给用户一句更新说明。 |
 
-在[预算函数](model_catalog.py)里，阻止生成的条件是 `count > max_input`。计数 61、上限 61 时允许生成，改成上限 60 就会拦截。两次都要先计数，输出还受 `max_output_tokens` 单独限制。
+第二条可以写成“修复了登录失败的问题。”
+
+如果程序一律回复“待核实”，它也能答对第一条。再用一条明确写了“已修复”的记录，才能发现它漏掉了另一种情况。
+
+### 3. 温度与事实准确性
+
+`temperature` 调节生成时的随机性。假如模型原本就倾向于用“已修复”开头，调低温度还可能让这种写法更常出现。原始记录依然缺少修复结论。
+
+可以在 `instructions` 中补上这条规则。
+
+> 只有开发记录明确说明问题已经修复时，才生成一句更新说明。否则只回复“待核实”。
+
+收到回答后，还要对照原文检查“已修复”是否有依据。
 
 ## 动手练习
 
-下面两段代码可以在[本课目录](README.md)独立运行，无需密钥。
+### 1. 原因已找到，正在修复
 
-### 1. 已定位，修复中
-
-“登录失败，已定位，修复中”应返回“待核实”。定位原因和着手修复都不足以证明已经修好。还可以加一条“已修复，随后回滚”，检查规则能否处理状态变化。
-
-### 2. 两道题各跑 1,000 遍
-
-[实测记录](demo-output.txt)中，两题分别输入 47、61 个 Token。Mini 分别输出 7、20 个，Luna 分别输出 32、78 个。先算一对题，再乘以 1,000。
+把 `create()` 中的输入行改成下面这样。
 
 ```python
-from model_catalog import estimate_usd
-
-for model, outputs in [("gpt-5.4-mini", (7, 20)), ("gpt-6-luna", (32, 78))]:
-    pair = estimate_usd(model, 47, outputs[0]) + estimate_usd(model, 61, outputs[1])
-    print(model, f"${pair * 1_000:.4f}")
+input="登录失败，原因已找到，正在修复。",
 ```
 
-按相同用量重复，Mini 估算为 `$0.2025`，Luna 为 `$0.0658`。实际生成长度可能变化。
+期望得到“待核实”。找到原因和开始修复都不代表已经修好。按题目给出的规则，这一条不能写进更新说明。
 
-### 3. 证明超限后没有生成
+### 2. 换成一句追问
 
-用替身固定计数为 61。先验证上限 60 时拒绝，再验证上限 61 时只放行一次。
+保留 `input="登录失败"`。只改 `instructions` 那一行，例如这样。
 
 ```python
-from unittest.mock import Mock
-
-import pytest
-from model_catalog import NOTE, RULE, ask_if_under_budget
-
-client = Mock()
-client.responses.input_tokens.count.return_value.input_tokens = 61
-request = {"model": "gpt-5.4-mini", "instructions": RULE, "input": NOTE}
-
-with pytest.raises(ValueError, match="61 > 60"):
-    ask_if_under_budget(client, request, max_input=60, max_output=80)
-
-client.responses.input_tokens.count.assert_called_once_with(**request)
-client.responses.create.assert_not_called()
-
-ask_if_under_budget(client, request, max_input=61, max_output=80)
-client.responses.create.assert_called_once_with(**request, max_output_tokens=80)
+instructions="记录明确说已修好时，写一句更新说明。否则只向同事问一句，确认这个问题是否已修复。",
 ```
 
-只捕获异常，无法排除“先生成再报错”。`assert_not_called()` 才能检查生成调用确实没有发生。另见[边界测试](tests/test_lesson002.py)。
+合格的追问可以是“登录失败的问题已经修复了吗？” 只问“什么时候修好的？”会暗含已经修好的假设。
+
+### 3. 上限刚好等于 61
+
+下面的代码可以在本地独立运行，不需要密钥。
+
+```python
+count = 61
+for limit in [60, 61, 62]:
+    if count > limit:
+        print(limit, "先停下")
+    else:
+        print(limit, "允许生成")
+```
+
+```text
+60 先停下
+61 允许生成
+62 允许生成
+```
+
+程序只在输入超过上限时拦截，等于上限时仍允许生成。`max_output_tokens` 限制的是后面生成的输出，两者可以分别设置。实际调用顺序见[预算函数](model_catalog.py)。

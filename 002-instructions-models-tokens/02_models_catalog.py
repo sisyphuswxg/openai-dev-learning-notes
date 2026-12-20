@@ -2,10 +2,17 @@
 
 from time import perf_counter
 
-from model_catalog import NOTE, PRICES, RULE, estimate_usd, result_text
+from model_catalog import (
+    CANDIDATES,
+    FIXED_NOTE,
+    NOTE,
+    RULE,
+    result_text,
+    usage_estimate,
+)
 from openai import OpenAI
 
-CASES = [NOTE, "已修复离线写日记后恢复联网时重复上传的问题。"]
+CASES = [NOTE, FIXED_NOTE]
 
 
 def main() -> None:
@@ -17,7 +24,7 @@ def main() -> None:
     for date, model_id in expiring[:3]:
         print(date, model_id)
 
-    for model in PRICES:
+    for model in CANDIDATES:
         if model not in visible:
             print(model, "目录中不可见，跳过")
             continue
@@ -34,12 +41,10 @@ def main() -> None:
             seconds = perf_counter() - start
             print(note, "→", result_text(response))
             usage = response.usage
-            if usage:
-                cost = estimate_usd(model, usage.input_tokens, usage.output_tokens)
-                print(
-                    f"  输入/输出 {usage.input_tokens}/{usage.output_tokens}，"
-                    f"耗时 {seconds:.2f}s，按标准单价估算 ${cost:.8f}"
-                )
+            tokens = f"{usage.input_tokens}/{usage.output_tokens}" if usage else "未知"
+            print(
+                f"  返回 {response.model}，输入/输出 {tokens}，耗时 {seconds:.2f}s，{usage_estimate(response)}"
+            )
 
 
 if __name__ == "__main__":
