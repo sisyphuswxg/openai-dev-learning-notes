@@ -1,0 +1,37 @@
+2026-12-20 · 002 真实 API 演示
+按教程顺序列出，省略 uv 缓存选项和行尾空格。
+
+$ uv run --locked python 01_instructions_and_params.py
+A 默认 未完成，原因 max_output_tokens
+B 润色 已修复登录失败问题，请重新尝试登录。
+C 核实 待核实
+D 限长 未完成，原因 max_output_tokens
+仅供检查的片段 '下面是排查“登录失败”问题时可以按顺序执行的十'
+E 带 temperature 400 Error code: 400 - Unsupported parameter: 'temperature' is not supported with this model.
+F 省略 temperature 待核实
+
+$ uv run --locked python 02_models_catalog.py
+当前项目可见 95 个模型，已公布下线日期 37 个
+2027-01-06 gpt-4o-mini-tts
+2027-01-06 gpt-4o-mini-tts-2025-03-20
+2027-01-06 gpt-4o-mini-tts-2025-12-15
+
+gpt-5.4-mini 下线日期 未公布
+登录失败 → 待核实
+  输入/输出 47/7，耗时 1.44s，按标准单价估算 $0.00006675
+已修复离线写日记后恢复联网时重复上传的问题。 → 已修复离线写日记后恢复联网时重复上传的问题。
+  输入/输出 61/20，耗时 0.96s，按标准单价估算 $0.00013575
+
+gpt-6-luna 下线日期 未公布
+登录失败 → 待核实
+  输入/输出 47/32，耗时 1.32s，按标准单价估算 $0.00002070
+已修复离线写日记后恢复联网时重复上传的问题。 → 已修复离线写日记后恢复联网时重复上传的问题。
+  输入/输出 61/78，耗时 1.25s，按标准单价估算 $0.00004510
+
+$ uv run --locked python 03_count_tokens_before_call.py
+拦截生成，输入 61 > 1 Token
+生成前输入计数 61
+按输出用满 80 个估算 $0.00040575
+实际输入 61
+已修复，已处理离线写日记后恢复联网时重复上传的问题。
+Beta 对照计数 61

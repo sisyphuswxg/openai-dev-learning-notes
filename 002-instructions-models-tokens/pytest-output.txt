@@ -1,0 +1,14 @@
+$ uv run --locked pytest -q -rA
+.........                                                                [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_lesson002.py::test_equal_limit_preserves_request_and_limits_output
+PASSED tests/test_lesson002.py::test_rejected_request_never_generates
+PASSED tests/test_lesson002.py::test_no_partial_answer[max_output_tokens]
+PASSED tests/test_lesson002.py::test_no_partial_answer[content_filter]
+PASSED tests/test_lesson002.py::test_empty_text
+PASSED tests/test_lesson002.py::test_two_rates_and_boundary
+PASSED tests/test_lesson002.py::test_count_rejects_output_budget
+PASSED tests/test_lesson002.py::test_live_budget_matches_usage
+PASSED tests/test_lesson002.py::test_live_read_only_catalog
+9 passed in 5.40s
