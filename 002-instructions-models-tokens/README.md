@@ -25,3 +25,5 @@ SKIP_LIVE_TESTS=1 uv run --locked pytest -q
 ## 验证记录
 
 2026-12-20 执行 `uv run --locked pytest -q -rA`。[测试集](tests/test_lesson002.py) 中 7 个离线用例、2 个联调用例通过。未提供密钥或设置 `SKIP_LIVE_TESTS=1` 时，联调用例会跳过。
+
+[自测与练习参考答案](ANSWERS.md)

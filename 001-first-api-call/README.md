@@ -54,3 +54,5 @@ uv run --locked pytest -q -rA
 ```
 
 [测试源码](tests/test_lesson001.py)按用量验证费用，用本地构造的 SDK 对象检查多块文本的拼接，并用真实 API 核对返回结构。每次得到的措辞、编号和用量可能变化。
+
+[自测与练习参考答案](ANSWERS.md)
