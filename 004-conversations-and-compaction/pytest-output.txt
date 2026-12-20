@@ -1,0 +1,18 @@
+$ uv run --locked pytest -q -rA
+.......                                                                  [100%]
+==================================== PASSES ====================================
+_________________________ test_cleanup_after_exception _________________________
+----------------------------- Captured stdout call -----------------------------
+本次临时会话已移除 1 个条目，删除会话 True
+_______________________________ test_live_items ________________________________
+----------------------------- Captured stdout call -----------------------------
+本次临时会话已移除 1 个条目，删除会话 True
+=========================== short test summary info ============================
+PASSED tests/test_lesson004.py::test_no_history
+PASSED tests/test_lesson004.py::test_history_order
+PASSED tests/test_lesson004.py::test_keep_all_compacted_items_without_mutation
+PASSED tests/test_lesson004.py::test_cleanup_after_exception
+PASSED tests/test_lesson004.py::test_live_chain
+PASSED tests/test_lesson004.py::test_live_items
+PASSED tests/test_lesson004.py::test_live_compaction
+7 passed in 15.27s

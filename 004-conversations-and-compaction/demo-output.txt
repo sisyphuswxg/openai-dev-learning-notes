@@ -1,0 +1,26 @@
+2026-12-20 · 004 真实 API 演示
+按教程顺序列出，省略 uv 缓存选项和行尾空格。
+
+$ uv run --locked python 01_previous_response_id.py
+本地编号 4301c3645e12 首次回答 收到
+A 独立 '不知道' 命中 False 输入 Token 24
+B 手动历史 '4301c3645e12' 命中 True 输入 Token 51
+C 串联 ID '4301c3645e12' 命中 True 输入 Token 51
+
+$ uv run --locked python 02_conversations_crud.py
+会话标签 {'lesson': '004'} → {'lesson': '004', 'stage': 'review'}
+预置条目类型 message
+回答 MAPLE-72
+本次输入类型 ['message', 'message'] Beta 条数 2
+会话全部条目 ['message', 'message', 'message']
+同时指定两种历史来源 400 请求被拒绝
+预置条目仍在会话中 False
+本次临时会话已移除 2 个条目，删除会话 True
+
+$ uv run --locked python 03_compact_context.py
+返回条目 {'message': 4, 'compaction': 1}
+原窗口含问题 81 续聊实际输入 213
+压缩调用自身消耗 207 Token
+续聊回答 发布代号是 MAPLE-72，发布时间是周五，待复查项目是登录。
+三个关键词命中 [True, True, True]
+Beta 含压缩条目 True
