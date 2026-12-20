@@ -1,0 +1,62 @@
+2026-12-20 · 001 实测记录
+真实 OpenAI API，按阅读顺序列出。命令省略本机 uv 缓存选项，回复 ID 已缩写。
+
+$ uv run --locked python 01_hello.py
+已修复离线写日记在联网后重复上传的问题。
+
+$ uv run --locked python 02_inspect_response.py
+回复 ID  resp_01c86d…
+请求模型 gpt-5.4-mini → 返回模型 gpt-5.4-mini-2026-03-17
+状态     completed
+output[0].type = message
+更新说明 已修复离线写日记后联网重复上传的问题。
+输入 40，输出 18，合计 58 Token
+输出中包含 0 个推理 Token
+估算费用（Standard）$0.00011100
+
+$ uv run --locked python 02_inspect_response.py --model gpt-6-luna
+回复 ID  resp_02d490…
+请求模型 gpt-6-luna → 返回模型 gpt-6-luna
+状态     completed
+output[0].type = reasoning
+output[1].type = message
+更新说明 修复了离线写日记后联网时内容重复上传的问题。
+输入 40，输出 59，合计 99 Token
+输出中包含 37 个推理 Token
+估算费用（Standard）$0.00003350
+
+$ uv run --locked python 02_inspect_response.py --note 登录失败
+回复 ID  resp_075652…
+请求模型 gpt-5.4-mini → 返回模型 gpt-5.4-mini-2026-03-17
+状态     completed
+output[0].type = message
+更新说明 修复了登录失败的问题。
+输入 26，输出 11，合计 37 Token
+输出中包含 0 个推理 Token
+估算费用（Standard）$0.00006900
+
+$ uv run --locked python 02_inspect_response.py --note 修复闪退
+回复 ID  resp_09ca2c…
+请求模型 gpt-5.4-mini → 返回模型 gpt-5.4-mini-2026-03-17
+状态     completed
+output[0].type = message
+更新说明 已修复应用闪退问题，提升使用稳定性。
+输入 28，输出 17，合计 45 Token
+输出中包含 0 个推理 Token
+估算费用（Standard）$0.00009750
+
+$ uv run --locked python 02_inspect_response.py --note 修复卡顿
+回复 ID  resp_09fbc3…
+请求模型 gpt-5.4-mini → 返回模型 gpt-5.4-mini-2026-03-17
+状态     completed
+output[0].type = message
+更新说明 已修复卡顿问题，使用体验更流畅。
+输入 28，输出 17，合计 45 Token
+输出中包含 0 个推理 Token
+估算费用（Standard）$0.00009750
+
+$ uv run --locked python 03_verify_stateless.py
+本地生成的编号 9665b87cb3c0
+首次告知  收到
+A 只提问  '不知道'，与编号完全相同 False
+B 补上原文  '9665b87cb3c0'，与编号完全相同 True

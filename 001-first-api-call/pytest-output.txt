@@ -1,0 +1,17 @@
+$ uv run --locked pytest -q -rA
+............                                                             [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_lesson001.py::test_short_text_cost[gpt-5.4-mini-0-0-0]
+PASSED tests/test_lesson001.py::test_short_text_cost[gpt-5.4-mini-2026-03-17-40-18-0.000111]
+PASSED tests/test_lesson001.py::test_short_text_cost[gpt-6-luna-40-59-3.35e-05]
+PASSED tests/test_lesson001.py::test_short_text_cost[gpt-6-luna-272000-0-0.0272]
+PASSED tests/test_lesson001.py::test_unsupported_cost[gpt-5.4-mini--1-0-\u8d1f\u6570]
+PASSED tests/test_lesson001.py::test_unsupported_cost[gpt-5.4-mini-0--1-\u8d1f\u6570]
+PASSED tests/test_lesson001.py::test_unsupported_cost[gpt-6-luna-272001-0-\u77ed\u8bf7\u6c42]
+PASSED tests/test_lesson001.py::test_unsupported_cost[gpt-6-luna-2099-01-01-5-1-\u672a\u6536\u5f55]
+PASSED tests/test_lesson001.py::test_output_text_skips_reasoning_and_combines_text_blocks
+PASSED tests/test_lesson001.py::test_messages_is_rejected_before_sending
+PASSED tests/test_lesson001.py::test_live_text_and_usage[gpt-5.4-mini]
+PASSED tests/test_lesson001.py::test_live_text_and_usage[gpt-5.4-mini-2026-03-17]
+12 passed in 5.11s

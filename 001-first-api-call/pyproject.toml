@@ -1,0 +1,16 @@
+[project]
+name = "openai-001-first-api-call"
+version = "0.1.0"
+description = "Lesson 001: First real OpenAI Responses API call, response inspection, and token billing"
+requires-python = ">=3.14"
+dependencies = [
+    "openai>=3.72.0,<4",
+    "pytest>=8.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
