@@ -1,6 +1,6 @@
 # 001 用第一个 OpenAI API 请求，把开发记录写成更新说明
 
-> [配套源码](../001-first-api-call/) · [运行指南](../001-first-api-call/README.md) · [真实运行记录](../001-first-api-call/demo-output.txt)
+> [配套源码](https://github.com/sisyphuswxg/openai-dev-learning-notes/tree/main/001-first-api-call) · [运行指南](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/README.md) · [真实运行记录](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/demo-output.txt)
 
 ## 前置知识清单
 
@@ -42,7 +42,7 @@ export OPENAI_API_KEY
 
 ### 第一次调用
 
-打开 [01_hello.py](../001-first-api-call/01_hello.py)。`openai` 是官方给 Python 开发者提供的工具包，通常叫 SDK。
+打开 [01_hello.py](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/01_hello.py)。`openai` 是官方给 Python 开发者提供的工具包，通常叫 SDK。
 
 ```python
 from openai import OpenAI
@@ -113,7 +113,7 @@ Content-Type: application/json
 
 ## 三、把一次回复拆开看
 
-接下来运行 [02_inspect_response.py](../001-first-api-call/02_inspect_response.py)。它用同样的输入**重新请求一次**。这一点很重要，下面的用量只属于这次请求。
+接下来运行 [02_inspect_response.py](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/02_inspect_response.py)。它用同样的输入**重新请求一次**。这一点很重要，下面的用量只属于这次请求。
 
 ```sh
 uv run --locked python 02_inspect_response.py
@@ -200,7 +200,7 @@ output[1].type = message
 
 ### 四个汉字会占一样多的 Token 吗？
 
-[02_inspect_response.py](../001-first-api-call/02_inspect_response.py) 的 `--note` 只替换开发记录。保持模型和前面那句改写要求不变，分别跑三次。
+[02_inspect_response.py](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/02_inspect_response.py) 的 `--note` 只替换开发记录。保持模型和前面那句改写要求不变，分别跑三次。
 
 ```sh
 uv run --locked python 02_inspect_response.py --note 登录失败
@@ -253,13 +253,13 @@ print(f"${input_cost + output_cost:.8f}")  # $0.00011100
 
 换成 Luna，代入 `(40 × 0.10 + 59 × 0.50) ÷ 1,000,000`，得到 `$0.00003350`。这次它用了更多 Token，单价低到足以抵消这部分差异。只测一条记录还无法判断哪款模型更适合所有更新说明。
 
-[成本函数](../001-first-api-call/cost_helper.py)把同一条公式封装成了 `estimate_cost_usd`。脚本用返回的模型 ID 查价。遇到未知模型、超过 272,000 个输入 Token、缓存读写或其他服务档位就跳过估算。这个工具只适合本课的请求，价格变化时要更新价表，实际费用以平台账单为准。
+[成本函数](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/cost_helper.py)把同一条公式封装成了 `estimate_cost_usd`。脚本用返回的模型 ID 查价。遇到未知模型、超过 272,000 个输入 Token、缓存读写或其他服务档位就跳过估算。这个工具只适合本课的请求，价格变化时要更新价表，实际费用以平台账单为准。
 
 ## 五、复用同一个 `client`，会记住上一句吗？
 
 如果第一次说“我喜欢 Python”，第二次问“我喜欢什么语言”，模型有机会猜中。要验证它有没有拿到上一次的信息，可以换一个几乎猜不到的值。
 
-[03_verify_stateless.py](../001-first-api-call/03_verify_stateless.py) 在本地随机生成一个 12 位编号，先把编号告诉模型，再问两遍相同的问题。下面是实验的核心，`client` 和 `model` 在脚本里只初始化一次。
+[03_verify_stateless.py](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/03_verify_stateless.py) 在本地随机生成一个 12 位编号，先把编号告诉模型，再问两遍相同的问题。下面是实验的核心，`client` 和 `model` 在脚本里只初始化一次。
 
 ```python
 from uuid import uuid4
@@ -321,7 +321,7 @@ client.responses.create(
 
 第一段更新说明可以有多种正确写法。测试时先检查状态、正文、用量等结构，再检查任务要求的事实。对随机编号实验，要求原样返回某个编号，比较完整字符串正好合适。即使比较失败，也要看实际回复，区分缺少信息和多写了标点。
 
-[配套测试](../001-first-api-call/tests/test_lesson001.py)还构造了一份回复，其中第一个条目是推理条目，第二个条目是一条包含两块文字的消息。你可以在本地反复检查 SDK 拼接文本的行为，无需等模型恰好生成这种结构。
+[配套测试](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/tests/test_lesson001.py)还构造了一份回复，其中第一个条目是推理条目，第二个条目是一条包含两块文字的消息。你可以在本地反复检查 SDK 拼接文本的行为，无需等模型恰好生成这种结构。
 
 ## 七、合上文章试一遍
 
@@ -378,18 +378,18 @@ print(review_label("completed", "已修复重复上传。"))  # 待人工确认
 
 ### 运行环境与版本
 
-2026-12-20 在 macOS 上复核。Python 3.14.10，uv 0.14.0，OpenAI Python SDK 3.72.0，pytest 9.2.0。项目依赖见 [uv.lock](../001-first-api-call/uv.lock)。
+2026-12-20 在 macOS 上复核。Python 3.14.10，uv 0.14.0，OpenAI Python SDK 3.72.0，pytest 9.2.0。项目依赖见 [uv.lock](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/uv.lock)。
 
 ### 代码验证状态
 
 | 类别 | 验证内容 | 结果 |
 |---|---|---|
-| `external` | `01_hello.py`、`02_inspect_response.py` 的默认请求、换模型、三条等长记录 | 6 次真实请求，见[演示记录](../001-first-api-call/demo-output.txt) |
+| `external` | `01_hello.py`、`02_inspect_response.py` 的默认请求、换模型、三条等长记录 | 6 次真实请求，见[演示记录](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/demo-output.txt) |
 | `external` | `03_verify_stateless.py` | 3 次真实请求，本次 A 未命中，B 命中随机编号 |
 | `fragment` | 遍历输出、检查状态、编号实验核心 | 用配套请求或 SDK 对象验证，HTTP 与 JSON 只展示关键字段 |
 | `runnable` | 手算费用、批量估算、检查更新说明 | 本地运行并核对结果 |
 | `panic` | 混用 `messages` 参数 | 在请求发出前按预期触发 `TypeError` |
-| `pytest` | 10 个离线用例，2 个真实 API 用例 | [12 个通过](../001-first-api-call/pytest-output.txt) |
+| `pytest` | 10 个离线用例，2 个真实 API 用例 | [12 个通过](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/pytest-output.txt) |
 
 ### 参考资料
 
