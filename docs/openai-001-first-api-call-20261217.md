@@ -2,12 +2,6 @@
 
 > [配套源码](https://github.com/sisyphuswxg/openai-dev-learning-notes/tree/main/001-first-api-call) · [运行指南](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/README.md) · [真实运行记录](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/demo-output.txt)
 
-## 前置知识清单
-
-- 会给 Python 函数传参数、读对象属性、写 `if` 和 `for`。
-- 能在终端切换目录，已安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)。项目使用 Python 3.14，依赖版本由 `uv.lock` 固定。
-- 跟着运行需要可用的 OpenAI API Key。暂时没有密钥，可以先读运行记录，文中的费用练习和离线测试照样能做。
-
 ## 一、先让 Python 写一句更新说明
 
 日记 App 要发版了，开发记录里有这么一行。
@@ -339,8 +333,7 @@ client.responses.create(
 2. **进阶**　只用本篇 Mini 的 40 个输入、18 个输出，在本地算出相同用量重复 1,000 次的估算费用。然后只把每次输出改成 36 个，观察费用是否翻倍。
 3. **综合**　给第二个脚本加一道检查。只有生成完成、正文非空且包含“重复上传”时，才标为“待人工确认”。给它一个提到了“同步”却漏掉具体问题的回答，验证它能提示复查。
 
-<details>
-<summary>展开参考答案</summary>
+### 参考答案
 
 **基础**　可以写“已修复切换网络后登录失败的问题”。验收时检查“切换网络后”这个条件是否保留，同时检查是否凭空承诺了“所有登录问题都已解决”。
 
@@ -370,29 +363,4 @@ print(review_label("completed", "已修复重复上传。"))  # 待人工确认
 
 包含指定词就已经满足非空条件。这个检查可能漏掉“上传了两次”，也可能误收“重复上传尚未修复”。把它用作提醒，最终仍需对照原始记录。
 
-</details>
-
-**下一篇预告**　002《控制回答与选模型》会讲如何用 `instructions` 把固定规则与用户输入分开，并在生成前计算输入 Token。
-
-## 附录
-
-### 运行环境与版本
-
-2026-12-20 在 macOS 上复核。Python 3.14.10，uv 0.14.0，OpenAI Python SDK 3.72.0，pytest 9.2.0。项目依赖见 [uv.lock](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/uv.lock)。
-
-### 代码验证状态
-
-| 类别 | 验证内容 | 结果 |
-|---|---|---|
-| `external` | `01_hello.py`、`02_inspect_response.py` 的默认请求、换模型、三条等长记录 | 6 次真实请求，见[演示记录](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/demo-output.txt) |
-| `external` | `03_verify_stateless.py` | 3 次真实请求，本次 A 未命中，B 命中随机编号 |
-| `fragment` | 遍历输出、检查状态、编号实验核心 | 用配套请求或 SDK 对象验证，HTTP 与 JSON 只展示关键字段 |
-| `runnable` | 手算费用、批量估算、检查更新说明 | 本地运行并核对结果 |
-| `panic` | 混用 `messages` 参数 | 在请求发出前按预期触发 `TypeError` |
-| `pytest` | 10 个离线用例，2 个真实 API 用例 | [12 个通过](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/001-first-api-call/pytest-output.txt) |
-
-### 参考资料
-
-- [官方 Quickstart](https://developers.openai.com/api/docs/quickstart) 与 [API 鉴权](https://developers.openai.com/api/reference/overview)
-- [文本生成与响应结构](https://developers.openai.com/api/docs/guides/text) 与 [创建响应的字段定义](https://developers.openai.com/api/reference/resources/responses/methods/create)
-- [Token 统计](https://developers.openai.com/api/docs/guides/token-counting)、[模型价格](https://developers.openai.com/api/docs/pricing) 与 [错误码](https://developers.openai.com/api/docs/guides/error-codes)
+**下一篇预告**　[002 指令、选模型和预算](https://github.com/sisyphuswxg/openai-dev-learning-notes/blob/main/docs/openai-002-instructions-models-tokens-20261218.md)会讲如何用 `instructions` 把固定规则与用户输入分开，并在生成前计算输入 Token。
