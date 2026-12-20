@@ -1,4 +1,5 @@
 .DS_Store
+/docs/
 .idea/
 __pycache__/
 *.pyc
@@ -11,3 +12,4 @@ dist/
 .env.*
 !.env.example
 005-structured-outputs-exercise/review-card.json
+006-vision-and-images/out/
