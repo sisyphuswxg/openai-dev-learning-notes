@@ -18,7 +18,7 @@
 
 以下 Python 片段都可以在[本课目录](README.md)单独离线运行。
 
-### 1. 基础 · 找出非法状态字段
+### 1. 找出非法状态字段
 
 ```python
 import pytest
@@ -33,7 +33,7 @@ assert caught.value.errors()[0]["loc"] == ("state",)
 
 `state` 只接受 `"fixed"` 或 `"unknown"`。错误位置是 `("state",)`，与负责人为空无关。
 
-### 2. 进阶 · 把上限设为 1
+### 2. 把上限设为 1
 
 运行 `uv run --locked python 03_stage1_study_assistant.py --limit 1` 时，第一问会先发送一次远程输入计数请求。计数超过上限，程序退出，没有生成回答、总结或文件。即使通过 `--output` 指定了一个新路径，也不会写入。
 
@@ -57,7 +57,7 @@ client.responses.create.assert_not_called()
 
 [预算测试](tests/test_lesson005.py)还覆盖了另一条路径，前两轮问答成功，最后生成复习卡时超限。
 
-### 3. 综合 · 给卡片加上文件版本
+### 3. 给卡片加上文件版本
 
 版本号由导出程序写入。旧文件直接存卡片，新文件把卡片放进 `card` 字段。遇到不认识的版本时停止解析，避免把新版字段误当作旧数据。
 

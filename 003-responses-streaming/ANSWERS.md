@@ -18,14 +18,14 @@
 
 在[本课目录](README.md)运行以下独立片段。后两题用构造的事件调用[实际观察器](stream_metrics.py)，无需网络。
 
-### 1. 基础 · 拼接正文
+### 1. 拼接正文
 
 ```python
 parts = ["联", "网后"]
 assert "".join(parts) == "联网后"
 ```
 
-### 2. 进阶 · 只预览前六个字符
+### 2. 只预览前六个字符
 
 把显示字数限制放在 `emit` 回调里。观察器仍然接收后面的片段和完成事件。
 
@@ -65,7 +65,7 @@ assert report.usage.output_tokens == 9
 
 这里的 9 是模拟用量。把 `preview` 放进计时脚本，把 `emit=display` 改成 `emit=preview(6, display)` 即可限制终端预览。显示更少不会减少服务端生成的 Token。
 
-### 3. 综合 · 有预览却没有完成信号
+### 3. 有预览却没有完成信号
 
 ```python
 from time import perf_counter

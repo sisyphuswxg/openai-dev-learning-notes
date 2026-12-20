@@ -18,7 +18,7 @@ A 的模型输入只有这次问题。C 通过 `previous_response_id` 找回上�
 
 下面的 Python 片段在[本课目录](README.md)独立运行，无需密钥。
 
-### 1. 基础 · 两轮历史加上一个新问题
+### 1. 两轮历史加上一个新问题
 
 ```python
 from conversation_helpers import build_client_history
@@ -31,7 +31,7 @@ assert roles == ["user", "assistant", "user", "assistant", "user"]
 
 前两轮各有一问一答。最后一条是尚未回答的新问题，所以只有一个 `user`。
 
-### 2. 进阶 · 两次追问都指向 first.id
+### 2. 两次追问都指向 first.id
 
 ```text
 first（只含发布编号）
@@ -41,7 +41,7 @@ first（只含发布编号）
 
 在[回复 ID 实验](01_previous_response_id.py)中，若两个追问都引用 `first.id`，它们共享相同起点。第三次请求没有收到“小林”这个新事实，即使猜对也不能证明它看到了前一个分支。把第三次的 `previous_response_id` 改为 `second.id`，再用随机测试人代号做对照。
 
-### 3. 综合 · 异常后先删除条目，再删除会话
+### 3. 异常后先删除条目，再删除会话
 
 用本地替身模拟刚写入一条消息就出错。直接检查[临时会话管理器](conversation_helpers.py)的实际调用顺序。
 
