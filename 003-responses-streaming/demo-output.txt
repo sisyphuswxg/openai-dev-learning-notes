@@ -1,0 +1,45 @@
+2026-12-20 · 003 真实 API 演示
+按教程顺序列出，省略 uv 缓存选项和行尾空格。
+
+$ uv run --locked python 01_basic_stream.py
+因为“登录失败”描述的是一个现象或问题，而“已修复登录失败”是在宣称这个问题已经被解决了，两者语义不同，不能直接等同。
+如果没有实际完成修复就这样写，会造成误导；即使已经修复，也应明确写成“登录失败已修复”或“已修复登录问题”，表达才准确。
+生成完成
+
+$ uv run --locked python 02_stream_events_and_metrics.py
+以下按“可发布 / 还需证据”逐条审核：
+
+1. **① 登录失败。**
+   - **结论：还需证据**
+   - **理由：** 这是负面问题描述，发布中通常不能直接写“登录失败”而不说明范围、复现条件和是否已修复，容易造成误解。
+
+2. **② 已修复离线写日记后联网时重复上传。**
+   - **结论：可以发布**
+   - **理由：** 这是明确的修复说明，表达了问题场景和处理结果，适合作为发版内容。
+
+3. **③ 导出似乎更快了。**
+   - **结论：还需证据**
+   - **理由：** “似乎”属于主观感受，缺少性能数据或对比结果，不能直接作为发布结论。
+
+如果你愿意，我也可以把这三条改写成更适合发版公告的正式表述。
+事件顺序（相邻同类合并） response.created → response.in_progress → response.output_item.added → response.content_part.added → response.output_text.delta → response.output_text.done → response.content_part.done → response.output_item.done → response.completed
+前四段 ['以下', '按', '“', '可']
+文本增量次数 222
+首段正文 1595 ms，读完事件流 2542 ms
+输出 Token 226
+拼接结果与最终正文一致 True
+
+$ uv run --locked python 02_stream_events_and_metrics.py --limit 20
+下面按“可以发布 / 还需要证据”逐条审核：
+
+1
+事件顺序（相邻同类合并） response.created → response.in_progress → response.output_item.added → response.content_part.added → response.output_text.delta → response.output_text.done → response.content_part.done → response.output_item.done → response.incomplete
+前四段 ['下面', '按', '“', '可以']
+文本增量次数 17
+首段正文 1712 ms，读完事件流 1877 ms
+输出 Token 20
+预览不可用 response.incomplete max_output_tokens
+
+$ uv run --locked python 03_beta_stream_check.py
+Beta 事件 response.created → response.in_progress → response.output_item.added → response.content_part.added → response.output_text.delta → response.output_text.done → response.content_part.done → response.output_item.done → response.completed
+response.completed 流式输出就是把结果不是一次性全部返回，而是像“边生成边发送”一样逐步输出给你。

@@ -1,0 +1,16 @@
+[project]
+name = "openai-003-responses-streaming"
+version = "0.1.0"
+description = "Lesson 003: Streaming Responses over SSE, event lifecycle, and beta.responses comparison"
+requires-python = ">=3.14"
+dependencies = [
+    "openai>=3.73.0,<4",
+    "pytest>=8.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

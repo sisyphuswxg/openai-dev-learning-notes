@@ -1,0 +1,12 @@
+$ uv run --locked pytest -q -rA
+.......                                                                  [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_lesson003.py::test_first_nonempty_delta_and_no_duplicate_done
+PASSED tests/test_lesson003.py::test_partial_text_is_preview_only
+PASSED tests/test_lesson003.py::test_failure_without_text[response.incomplete]
+PASSED tests/test_lesson003.py::test_failure_without_text[response.failed]
+PASSED tests/test_lesson003.py::test_failure_without_text[error]
+PASSED tests/test_lesson003.py::test_live_final_matches_preview
+PASSED tests/test_lesson003.py::test_live_beta_stream
+7 passed in 4.61s
