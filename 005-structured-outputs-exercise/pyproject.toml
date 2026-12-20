@@ -1,0 +1,17 @@
+[project]
+name = "openai-005-structured-outputs-exercise"
+version = "0.1.0"
+description = "Lesson 005: Structured Outputs with Pydantic & strict JSON Schema + Stage 1 Capstone Study Assistant"
+requires-python = ">=3.14"
+dependencies = [
+    "openai>=3.73.0,<4",
+    "pydantic>=2.10",
+    "pytest>=8.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

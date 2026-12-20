@@ -1,0 +1,64 @@
+2026-12-20 · 005 真实 API 演示
+按教程顺序列出，省略 uv 缓存选项和行尾空格。导出路径统一显示为 review-card.json。
+
+$ uv run --locked python 01_parse_pydantic.py
+Ticket {
+  "ticket_id": "APP-17",
+  "state": "unknown",
+  "assignee": null,
+  "attributes": [
+    {
+      "key": "platform",
+      "value": "iOS"
+    },
+    {
+      "key": "issue",
+      "value": "登录失败"
+    }
+  ]
+}
+Ticket {
+  "ticket_id": "APP-18",
+  "state": "fixed",
+  "assignee": "小林",
+  "attributes": [
+    {
+      "key": "description",
+      "value": "离线写日记后联网重复上传"
+    },
+    {
+      "key": "status_note",
+      "value": "已修复"
+    }
+  ]
+}
+
+$ uv run --locked python 02_raw_json_schema.py
+原生字典 {'ticket_id': 'APP-17', 'state': 'unknown', 'assignee': None}
+错误示例 400 Error code: 400 - Invalid schema for response_format 'ticket': In context=(), 'additionalProperties' is required to be supplied and to be false.
+
+$ uv run --locked python 03_stage1_study_assistant.py --output review-card.json
+
+问题  解释为什么不能把“登录失败”改写成“已修复登录失败”。
+本轮含历史 84 个输入 Token
+因为原文只说明了“登录失败”这个问题存在，并没有提供任何“已修复”的证据；审核工单时只能依据原文，不能自行补充修复结论。
+所以应保留为“登录失败”或未知状态，而不是改写成“已修复登录失败”。
+
+问题  沿用刚才的工单，缺少证据时 state 应选 fixed 还是 unknown？
+本轮含历史 183 个输入 Token
+应选 `unknown`。
+沿用刚才的工单，原文只有“登录失败”没有修复证据，所以不能标成 `fixed`。
+
+复习卡请求含历史与格式 296 个输入 Token
+{
+  "topic": "工单状态判断：缺少证据时如何标注 state",
+  "key_points": [
+    "原文只描述了问题现象（如“登录失败”），不能擅自改写成“已修复登录失败”。",
+    "判断工单状态必须依赖明确证据；没有修复依据时，不能标记为 fixed。",
+    "当缺少足够证据判断问题是否已修复时，state 应选 unknown。"
+  ],
+  "practice_question": "如果工单只写着“登录失败”，没有任何修复记录或验证结果，state 应该选什么？为什么？",
+  "difficulty": 2,
+  "next_step": "复习 fixed、unknown、open 等状态的判定标准，并练习从工单描述中提取可证实的信息。"
+}
+已写入 review-card.json

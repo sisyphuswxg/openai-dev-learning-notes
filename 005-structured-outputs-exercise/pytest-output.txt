@@ -1,0 +1,16 @@
+$ uv run --locked pytest -q -rA
+...........                                                              [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_lesson005.py::test_required_but_nullable
+PASSED tests/test_lesson005.py::test_card_schema
+PASSED tests/test_lesson005.py::test_invalid_enum
+PASSED tests/test_lesson005.py::test_refusal_and_incomplete
+PASSED tests/test_lesson005.py::test_check_id_even_if_valid
+PASSED tests/test_lesson005.py::test_stream_stops_before_completion
+PASSED tests/test_lesson005.py::test_stop_before_generating_or_exporting
+PASSED tests/test_lesson005.py::test_followup_and_card_count_history
+PASSED tests/test_lesson005.py::test_quit_does_not_generate
+PASSED tests/test_lesson005.py::test_live_parse
+PASSED tests/test_lesson005.py::test_live_session
+11 passed in 9.15s
