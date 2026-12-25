@@ -1,18 +1,36 @@
-$ uv run --locked pytest -q -rA
-.......                                                                  [100%]
-==================================== PASSES ====================================
-_________________________ test_cleanup_after_exception _________________________
------------------------------ Captured stdout call -----------------------------
-本次临时会话已移除 1 个条目，删除会话 True
-_______________________________ test_live_items ________________________________
------------------------------ Captured stdout call -----------------------------
-本次临时会话已移除 1 个条目，删除会话 True
-=========================== short test summary info ============================
+第 04 篇 · 2026-12-22 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 .venv/bin/python -B -m pytest -q -rA -p no:cacheprovider
 PASSED tests/test_lesson004.py::test_no_history
+PASSED tests/test_lesson004.py::test_incomplete_response_never_becomes_history
+PASSED tests/test_lesson004.py::test_skip_empty_or_refused_turn
 PASSED tests/test_lesson004.py::test_history_order
 PASSED tests/test_lesson004.py::test_keep_all_compacted_items_without_mutation
 PASSED tests/test_lesson004.py::test_cleanup_after_exception
+PASSED tests/test_lesson004.py::test_failed_item_removal_preserves_conversation_for_recovery
+PASSED tests/test_lesson004.py::test_only_history_reveals_code
+PASSED tests/test_lesson004.py::test_basic_followup_uses_first_response_id
+PASSED tests/test_lesson004.py::test_basic_followup_stops_if_first_response_is_incomplete
+PASSED tests/test_lesson004.py::test_same_question_can_continue_or_branch
+PASSED tests/test_lesson004.py::test_chat_skips_blanks_and_advances_after_each_answer
+PASSED tests/test_lesson004.py::test_chat_keeps_last_good_id_after_failed_turns
+PASSED tests/test_lesson004.py::test_chat_windows_reopen_and_reject_stale_writes
+PASSED tests/test_lesson004.py::test_window_demo_is_local
+PASSED tests/test_lesson004.py::test_three_questions_start_from_the_same_fact
+PASSED tests/test_lesson004.py::test_conversation_inputs_conflict_and_cleanup
+PASSED tests/test_lesson004.py::test_compaction_uses_same_start_and_preserves_all_items
+PASSED tests/test_lesson004.py::test_long_dialogue_reuses_one_compaction_for_independent_questions
+PASSED tests/test_lesson004.py::test_long_dialogue_stops_if_a_test_plan_is_cut_off
+PASSED tests/test_lesson004.py::test_missing_usage_is_not_counted_as_zero
+PASSED tests/test_lesson004.py::test_archive_modes_contain_the_same_480_cases
+PASSED tests/test_lesson004.py::test_replay_sends_history_once_and_reuses_the_confirmation[--archive-0]
+PASSED tests/test_lesson004.py::test_replay_sends_history_once_and_reuses_the_confirmation[--reports-48]
+SKIPPED [1] tests/test_lesson004.py:109: 未配置密钥或只运行离线测试
+SKIPPED [1] tests/test_lesson004.py:121: 未配置密钥或只运行离线测试
+SKIPPED [1] tests/test_lesson004.py:134: 未配置密钥或只运行离线测试
+24 passed, 3 skipped in 2.01s
+
+第二节新增的 01a、01b 使用模拟回复检查请求和输出，01c 实际读写本地临时数据库。
+第五节实测见 demo-output.txt。以下三项为此前的联网测试记录，本次跳过。
 PASSED tests/test_lesson004.py::test_live_chain
 PASSED tests/test_lesson004.py::test_live_items
 PASSED tests/test_lesson004.py::test_live_compaction
-7 passed in 15.27s
