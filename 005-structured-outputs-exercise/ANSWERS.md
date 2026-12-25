@@ -1,18 +1,24 @@
-# 005 结构化输出与复习卡 · 参考答案
+# 05 结构化输出与复习卡 · 参考答案
 
 ## 自测问题
 
-### 1. assignee 允许 null，为什么还在 required 里？
+### 1. 负责人能否留空
 
-[Ticket 的定义](schemas.py)是 `assignee: str | None`，没有提供默认值。字段必须出现，值可以是姓名，也可以是 `null`。没有指派负责人时应传 `"assignee": null`，直接省略这个键会触发校验错误。
+写了 `"assignee": null` 的那份能通过。`required` 要求结果中出现这个键，允许 `null` 表示键对应的值可以为空。省略整个键会触发缺少字段的错误。
 
-### 2. 工单状态合法、编号却填错，谁能发现？
+在 [Ticket 的定义](schemas.py)里，`assignee: str | None` 允许空值，同时没有给出默认值，所以必须提供这个字段。
 
-`APP-17` 与 `APP-71` 都是合法字符串，类型检查无法判断原工单是哪一个。[checked_ticket](schemas.py) 取出解析结果后，比较 `ticket.ticket_id` 和调用方提供的 `expected_id`，不一致就拒绝交给后续程序。
+### 2. 格式正确却抄错了工单号
 
-### 3. 最后一句很短，为什么生成复习卡时输入更多？
+`"APP-71"` 是字符串，`"unknown"` 也是允许的状态。格式检查只能确认这两个值符合各自的填写要求。
 
-[会话代码](study_session.py)把前面的每轮问答、总结指令、最后的请求和 `text.format` 中的卡片 Schema 一起交给计数接口。只计算“请生成复习卡”这几个字，会漏掉历史和格式要求。
+程序应把原始工单号 `APP-17` 和模型返回的 `APP-71` 逐字比较。两者不同，要停止保存并提示核对编号。[check_ticket_id](schemas.py) 就负责这项检查，[手写 Schema 的脚本](02_raw_json_schema.py)也会调用它。
+
+### 3. 复习卡的输入用量
+
+计数覆盖送给模型的整份输入。第一问只有导师规则和问题，生成复习卡时还要让模型知道总结什么、按什么要求总结、怎样填写卡片。
+
+只数最后一句会漏掉两轮完整问答、总结指令，以及 `text.format` 中规定卡片字段和取值的 JSON Schema。[学习助手](study_session.py)把这些内容和最后一句一起送去计数，所以这次得到 296 个输入 Token。
 
 ## 动手练习
 
@@ -35,7 +41,7 @@ assert caught.value.errors()[0]["loc"] == ("state",)
 
 ### 2. 把上限设为 1
 
-运行 `uv run --locked python 03_stage1_study_assistant.py --limit 1` 时，第一问会先发送一次远程输入计数请求。计数超过上限，程序退出，没有生成回答、总结或文件。即使通过 `--output` 指定了一个新路径，也不会写入。
+确认 `blocked.json` 尚不存在后，运行 `uv run --locked python 03_stage1_study_assistant.py --limit 1 --output blocked.json`。第一问会先发送一次远程输入计数请求。计数超过上限，程序退出，没有生成回答、总结或文件。如果文件原本就存在，命令行会更早退出，这时连计数也不会发送。
 
 下面用替身复现拦截过程，不发真实请求。
 
@@ -111,3 +117,36 @@ with TemporaryDirectory() as folder:
 ```
 
 用临时目录验证，原来的复习卡不会被改动。实际接入时，把[命令行助手](03_stage1_study_assistant.py)末尾写文件的部分替换成 `save_card(args.output, card)`，保留已有的路径检查。
+
+### 4. 复现半句进入总结的问题
+
+把错误改动留在临时副本中做实验。这个用例用完一段增量就结束，不会有完成事件。用替身检查是否进入了下一步，整个过程不访问 API。
+
+```python
+from contextlib import nullcontext
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+from study_session import run_study_session
+
+client = Mock()
+client.responses.input_tokens.count.return_value.input_tokens = 30
+events = [SimpleNamespace(type="response.output_text.delta", delta="只有半句")]
+client.responses.stream.return_value = nullcontext(events)
+screen = []
+with pytest.raises(RuntimeError, match="缺少完成信号"):
+    run_study_session(client, ["工单修好了吗？"], emit=screen.append)
+
+assert "只有半句" in screen
+client.responses.input_tokens.count.assert_called_once()
+client.responses.create.assert_not_called()
+```
+
+如果 `stream_answer` 在缺少完成信号时把预览返回，调用方就会当成普通回答加入历史，接着计数并尝试生成卡片。此时检查会失败。修复时要让这条分支抛出异常。等流确实完成后再核对正文，调用方拿到返回值才更新历史。
+
+再验证正常路径。在本课目录执行下面的命令。[文件测试](tests/test_lesson005.py) 用两轮完整回答生成卡片，将它写入临时目录，再用 `StudySummary` 读回，并确认第二次运行无法覆盖旧文件。
+
+```sh
+SKIP_LIVE_TESTS=1 uv run --locked pytest -q -k "stream_stops or cli_round_trip"
+```

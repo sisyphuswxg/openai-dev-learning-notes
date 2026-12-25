@@ -2,15 +2,19 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Attribute(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     key: str
     value: str
 
 
 class Ticket(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     ticket_id: str
     state: Literal["fixed", "unknown"]
     assignee: str | None = Field(description="未指派或未提及时返回 null")
@@ -25,6 +29,13 @@ class StudySummary(BaseModel):
     practice_question: str
     difficulty: Literal[1, 2, 3, 4, 5]
     next_step: str
+
+    @model_validator(mode="after")
+    def check_text(self):
+        fields = [self.topic, *self.key_points, self.practice_question, self.next_step]
+        if any(not field.strip() for field in fields):
+            raise ValueError("复习卡中不能有空白文本")
+        return self
 
 
 def require_text(response) -> str:
@@ -42,11 +53,15 @@ def require_text(response) -> str:
     return response.output_text
 
 
+def check_ticket_id(actual_id: str, expected_id: str) -> None:
+    if actual_id != expected_id:
+        raise ValueError("工单号与原始记录不一致")
+
+
 def checked_ticket(response, expected_id: str) -> Ticket:
     require_text(response)
     ticket = response.output_parsed
     if ticket is None:
         raise ValueError("没有解析结果")
-    if ticket.ticket_id != expected_id:
-        raise ValueError("工单号与原始记录不一致")
+    check_ticket_id(ticket.ticket_id, expected_id)
     return ticket

@@ -1,5 +1,13 @@
-2026-12-20 · 005 真实 API 演示
-按教程顺序列出，省略 uv 缓存选项和行尾空格。导出路径统一显示为 review-card.json。
+第 05 篇 · 离线入门实验
+
+$ uv run --locked python 00_read_status.py
+尚无证据说明该问题已修复。
+能找到“已修复”吗？ True
+APP-17 退回补充证据
+APP-18 送交人工复核
+
+2026-12-20 · 此前真实 API 调用摘录
+命令统一为 uv 写法，省略行尾空格。临时导出路径统一显示为 review-card.json。
 
 $ uv run --locked python 01_parse_pydantic.py
 Ticket {
@@ -8,12 +16,12 @@ Ticket {
   "assignee": null,
   "attributes": [
     {
-      "key": "platform",
-      "value": "iOS"
+      "key": "summary",
+      "value": "登录失败"
     },
     {
-      "key": "issue",
-      "value": "登录失败"
+      "key": "platform",
+      "value": "iOS"
     }
   ]
 }
@@ -23,12 +31,8 @@ Ticket {
   "assignee": "小林",
   "attributes": [
     {
-      "key": "description",
-      "value": "离线写日记后联网重复上传"
-    },
-    {
-      "key": "status_note",
-      "value": "已修复"
+      "key": "summary",
+      "value": "离线写日记后联网重复上传，已修复"
     }
   ]
 }
@@ -41,24 +45,24 @@ $ uv run --locked python 03_stage1_study_assistant.py --output review-card.json
 
 问题  解释为什么不能把“登录失败”改写成“已修复登录失败”。
 本轮含历史 84 个输入 Token
-因为原文只说明了“登录失败”这个问题存在，并没有提供任何“已修复”的证据；审核工单时只能依据原文，不能自行补充修复结论。
-所以应保留为“登录失败”或未知状态，而不是改写成“已修复登录失败”。
+因为原文只说明了“登录失败”这一问题状态，并没有提供任何明确的修复证据。
+在审核工单时应只依据原文，所以不能擅自改成“已修复登录失败”，最多只能保持为未知或待确认。
 
 问题  沿用刚才的工单，缺少证据时 state 应选 fixed 还是 unknown？
-本轮含历史 183 个输入 Token
-应选 `unknown`。
-沿用刚才的工单，原文只有“登录失败”没有修复证据，所以不能标成 `fixed`。
+本轮含历史 173 个输入 Token
+缺少明确修复证据时，state 应选 unknown。
+沿用刚才的工单，原文只有“登录失败”，没有“已修复”之类证据，所以不能标 fixed。
 
 复习卡请求含历史与格式 296 个输入 Token
 {
-  "topic": "工单状态判断：缺少证据时如何标注 state",
+  "topic": "工单状态判断：缺少证据时的 state 选择",
   "key_points": [
-    "原文只描述了问题现象（如“登录失败”），不能擅自改写成“已修复登录失败”。",
-    "判断工单状态必须依赖明确证据；没有修复依据时，不能标记为 fixed。",
-    "当缺少足够证据判断问题是否已修复时，state 应选 unknown。"
+    "原文只描述问题现象（如“登录失败”），不能自动推断已经修复。",
+    "只有出现明确修复证据时，state 才能标为 fixed。",
+    "当没有足够证据判断是否已修复时，state 应选 unknown。"
   ],
-  "practice_question": "如果工单只写着“登录失败”，没有任何修复记录或验证结果，state 应该选什么？为什么？",
+  "practice_question": "如果工单描述只有“页面报错”，没有任何“已修复”“解决”“恢复正常”等信息，state 应该选什么？为什么？",
   "difficulty": 2,
-  "next_step": "复习 fixed、unknown、open 等状态的判定标准，并练习从工单描述中提取可证实的信息。"
+  "next_step": "继续练习区分“问题描述”“修复证据”“状态推断”，避免把现象直接改写成已修复状态。"
 }
 已写入 review-card.json

@@ -24,3 +24,9 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+"""
+APP-17  unknown  None  platform=iOS
+APP-18  fixed  小林
+"""

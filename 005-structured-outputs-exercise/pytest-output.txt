@@ -1,8 +1,8 @@
-$ uv run --locked pytest -q -rA
-...........                                                              [100%]
-==================================== PASSES ====================================
-=========================== short test summary info ============================
+第 05 篇 · 2026-12-20 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
 PASSED tests/test_lesson005.py::test_required_but_nullable
+PASSED tests/test_lesson005.py::test_reject_unknown_key_in_attribute
+PASSED tests/test_lesson005.py::test_raw_schema_checks_source_id
 PASSED tests/test_lesson005.py::test_card_schema
 PASSED tests/test_lesson005.py::test_invalid_enum
 PASSED tests/test_lesson005.py::test_refusal_and_incomplete
@@ -11,6 +11,18 @@ PASSED tests/test_lesson005.py::test_stream_stops_before_completion
 PASSED tests/test_lesson005.py::test_stop_before_generating_or_exporting
 PASSED tests/test_lesson005.py::test_followup_and_card_count_history
 PASSED tests/test_lesson005.py::test_quit_does_not_generate
+PASSED tests/test_lesson005.py::test_cli_round_trip_and_protect_existing_file
+PASSED tests/test_lesson005.py::test_cli_no_file_on_failure[\u8d85\u9650]
+PASSED tests/test_lesson005.py::test_cli_no_file_on_failure[\u62d2\u7b54]
+PASSED tests/test_lesson005.py::test_cli_no_file_on_failure[\u622a\u65ad]
+PASSED tests/test_lesson005.py::test_cli_no_file_on_failure[\u9884\u89c8\u4e0d\u4e00\u81f4]
+PASSED tests/test_lesson005.py::test_cli_no_file_on_failure[\u7a7a\u767d\u8981\u70b9]
+PASSED tests/test_lesson005.py::test_cli_no_file_on_failure[\u65e0\u6548 JSON]
+PASSED tests/test_lesson005.py::test_status_demo
+SKIPPED [1] tests/test_lesson005.py:223: 未配置密钥或只运行离线测试
+SKIPPED [1] tests/test_lesson005.py:234: 未配置密钥或只运行离线测试
+19 passed, 2 skipped in 0.35s
+
+此前已通过的真实 API 联调（本轮未重复请求）
 PASSED tests/test_lesson005.py::test_live_parse
 PASSED tests/test_lesson005.py::test_live_session
-11 passed in 9.15s

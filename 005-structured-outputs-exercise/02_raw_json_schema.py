@@ -3,8 +3,9 @@
 import json
 
 from openai import BadRequestError, OpenAI
-from schemas import require_text
+from schemas import check_ticket_id, require_text
 
+TICKET_ID = "APP-17"
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -21,9 +22,14 @@ def extract(client: OpenAI, schema: dict):
     return client.responses.create(
         model="gpt-5.4-mini",
         instructions="明确写已修复才标 fixed，其余标 unknown。未提到负责人填 null。",
-        input="APP-17 登录失败。平台 iOS。",
+        input=f"{TICKET_ID} 登录失败。平台 iOS。",
         text={
-            "format": {"type": "json_schema", "name": "ticket", "strict": True, "schema": schema}
+            "format": {
+                "type": "json_schema",
+                "name": "ticket",
+                "strict": True,
+                "schema": schema,
+            }
         },
     )
 
@@ -32,6 +38,7 @@ def main() -> None:
     client = OpenAI()
     response = extract(client, SCHEMA)
     data = json.loads(require_text(response))
+    check_ticket_id(data["ticket_id"], TICKET_ID)
     print("原生字典", data)
 
     broken = SCHEMA.copy()
