@@ -1,0 +1,26 @@
+第 06 篇 · 2026-12-26 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
+PASSED tests/test_lesson006.py::test_cut_and_round_trip
+PASSED tests/test_lesson006.py::test_reject_before_sending[broken]
+PASSED tests/test_lesson006.py::test_reject_before_sending[truncated-png]
+PASSED tests/test_lesson006.py::test_reject_before_sending[jpeg-as-png]
+PASSED tests/test_lesson006.py::test_read_crop_sends_data_url_with_auto_detail
+PASSED tests/test_lesson006.py::test_read_crop_rejects_invalid_reply[incomplete]
+PASSED tests/test_lesson006.py::test_read_crop_rejects_invalid_reply[refusal]
+PASSED tests/test_lesson006.py::test_read_crop_rejects_invalid_reply[blank]
+PASSED tests/test_lesson006.py::test_inspect_local_runs_offline
+PASSED tests/test_lesson006.py::test_same_request_and_null
+PASSED tests/test_lesson006.py::test_invalid_response[incomplete]
+PASSED tests/test_lesson006.py::test_invalid_response[failed]
+PASSED tests/test_lesson006.py::test_invalid_response[refusal]
+PASSED tests/test_lesson006.py::test_missing_text_or_usage[blank-text]
+PASSED tests/test_lesson006.py::test_missing_text_or_usage[missing-usage]
+PASSED tests/test_lesson006.py::test_local_screens_match_the_comparison
+PASSED tests/test_lesson006.py::test_compare_exports_crop_and_warns_on_other_mismatch[all-match]
+PASSED tests/test_lesson006.py::test_compare_exports_crop_and_warns_on_other_mismatch[other-mismatch]
+PASSED tests/test_lesson006.py::test_compare_refuses_export_when_crop_mismatch
+SKIPPED [1] tests/test_lesson006.py:150: 跳过联调
+19 passed, 1 skipped in 1.48s
+
+此前已通过的真实 API 联调（本轮未重复请求）
+PASSED tests/test_lesson006.py::test_live_crop_and_hidden
