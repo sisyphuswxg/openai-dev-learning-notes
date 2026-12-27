@@ -1,0 +1,45 @@
+第 07 篇 · 离线入门实验
+
+$ uv run --locked python 00_image_events.py
+开始一次模拟
+image_generation.partial_image
+image_generation.completed
+选中 最终图片
+开始一次模拟
+image_generation.completed
+选中 最终图片
+开始一次模拟
+image_generation.partial_image
+不保存 没有收到最终图片
+
+2026-12-20 · 此前真实 API 调用摘录
+$ .venv/bin/python -m pytest -q -s -k live
+image_generation.partial_image
+image_generation.completed
+写入 out/diary.png 1024x1024
+image_edit.partial_image
+image_edit.completed
+写入 out/mint.png 1024x1024
+原文件未变 True
+返回条目 ['image_generation_call', 'message']
+写入 out/chat.png 1024x1024
+.
+1 passed, 12 deselected in 27.41s
+
+联调依次调用三个脚本使用的生成、编辑、对话工具函数。上面将测试临时目录统一显示为 out/。
+人工看图时，原图的橙色书签在编辑图中变成薄荷绿。对话工具按文字重画的图标左侧多了一道白色书脊线。
+原文件未变只检查输入文件。两张输出是否符合要求仍需看图。
+
+2026-12-27 · 01b_previews.py 真实 API 调用（一次请求，质量 high，partial_images=3）
+$ .venv/bin/python -u 01b_previews.py
+image_generation.partial_image
+写入 out/previews/preview-0.png 1024x1024
+image_generation.partial_image
+写入 out/previews/preview-1.png 1024x1024
+image_generation.partial_image
+写入 out/previews/preview-2.png 1024x1024
+image_generation.completed
+写入 out/previews/final.png 1024x1024
+
+三张预览图的 partial_image_index 依次为 0、1、2。四张 PNG 均来自同一次请求。
+按每张预览额外计入 100 个图像输出 Token 计算，预览共 300 个，不含终稿。

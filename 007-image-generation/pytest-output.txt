@@ -1,0 +1,91 @@
+第 07 篇 · 2026-12-27 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 .venv/bin/python -m pytest -q -rA
+PASSED tests/test_lesson007.py::test_preview_optional[0-image_generation]
+PASSED tests/test_lesson007.py::test_preview_optional[0-image_edit]
+PASSED tests/test_lesson007.py::test_preview_optional[1-image_generation]
+PASSED tests/test_lesson007.py::test_preview_optional[1-image_edit]
+PASSED tests/test_lesson007.py::test_preview_optional[2-image_generation]
+PASSED tests/test_lesson007.py::test_preview_optional[2-image_edit]
+PASSED tests/test_lesson007.py::test_duplicate_final_is_rejected
+PASSED tests/test_lesson007.py::test_no_success[image_generation.partial_image]
+PASSED tests/test_lesson007.py::test_no_success[image_edit.completed]
+PASSED tests/test_lesson007.py::test_no_success[error]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[invalid-base64]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[not-png]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[jpeg-as-png]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[wrong-size]
+PASSED tests/test_lesson007.py::test_protect_source
+PASSED tests/test_lesson007.py::test_edit_rejects_invalid_source_before_sending[broken]
+PASSED tests/test_lesson007.py::test_edit_rejects_invalid_source_before_sending[jpeg-as-png]
+PASSED tests/test_lesson007.py::test_edit_rejects_invalid_source_before_sending[wrong-size]
+PASSED tests/test_lesson007.py::test_generate_writes_new_file_and_refuses_overwrite
+PASSED tests/test_lesson007.py::test_previews_saved_as_they_arrive[0]
+PASSED tests/test_lesson007.py::test_previews_saved_as_they_arrive[1]
+PASSED tests/test_lesson007.py::test_previews_saved_as_they_arrive[3]
+PASSED tests/test_lesson007.py::test_previews_survive_invalid_final[missing]
+PASSED tests/test_lesson007.py::test_previews_survive_invalid_final[duplicate]
+PASSED tests/test_lesson007.py::test_edit_writes_new_file_and_preserves_source
+PASSED tests/test_lesson007.py::test_tool_draw_in_chat_writes_new_file_and_refuses_overwrite
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[response-incomplete]
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[no-image-call]
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[two-image-calls]
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[call-failed]
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[empty-result]
+PASSED tests/test_lesson007.py::test_tool_requires_result
+PASSED tests/test_lesson007.py::test_simulated_image_selection
+SKIPPED [1] tests/test_lesson007.py:250: 跳过联调
+33 passed, 1 skipped in 0.53s
+
+第 07 篇 · 2026-12-26 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
+PASSED tests/test_lesson007.py::test_preview_optional[0-image_generation]
+PASSED tests/test_lesson007.py::test_preview_optional[0-image_edit]
+PASSED tests/test_lesson007.py::test_preview_optional[1-image_generation]
+PASSED tests/test_lesson007.py::test_preview_optional[1-image_edit]
+PASSED tests/test_lesson007.py::test_preview_optional[2-image_generation]
+PASSED tests/test_lesson007.py::test_preview_optional[2-image_edit]
+PASSED tests/test_lesson007.py::test_duplicate_final_is_rejected
+PASSED tests/test_lesson007.py::test_no_success[image_generation.partial_image]
+PASSED tests/test_lesson007.py::test_no_success[image_edit.completed]
+PASSED tests/test_lesson007.py::test_no_success[error]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[invalid-base64]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[not-png]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[jpeg-as-png]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[wrong-size]
+PASSED tests/test_lesson007.py::test_protect_source
+PASSED tests/test_lesson007.py::test_edit_rejects_invalid_source_before_sending[broken]
+PASSED tests/test_lesson007.py::test_edit_rejects_invalid_source_before_sending[jpeg-as-png]
+PASSED tests/test_lesson007.py::test_edit_rejects_invalid_source_before_sending[wrong-size]
+PASSED tests/test_lesson007.py::test_generate_writes_new_file_and_refuses_overwrite
+PASSED tests/test_lesson007.py::test_edit_writes_new_file_and_preserves_source
+PASSED tests/test_lesson007.py::test_tool_draw_in_chat_writes_new_file_and_refuses_overwrite
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[response-incomplete]
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[no-image-call]
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[two-image-calls]
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[call-failed]
+PASSED tests/test_lesson007.py::test_tool_rejects_invalid_responses[empty-result]
+PASSED tests/test_lesson007.py::test_tool_requires_result
+PASSED tests/test_lesson007.py::test_simulated_image_selection
+SKIPPED [1] tests/test_lesson007.py:200: 跳过联调
+28 passed, 1 skipped in 0.61s
+
+第 07 篇 · 2026-12-20 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
+PASSED tests/test_lesson007.py::test_preview_optional[False-image_generation]
+PASSED tests/test_lesson007.py::test_preview_optional[False-image_edit]
+PASSED tests/test_lesson007.py::test_preview_optional[True-image_generation]
+PASSED tests/test_lesson007.py::test_preview_optional[True-image_edit]
+PASSED tests/test_lesson007.py::test_no_success[image_generation.partial_image]
+PASSED tests/test_lesson007.py::test_no_success[image_edit.completed]
+PASSED tests/test_lesson007.py::test_no_success[error]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[invalid-base64]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[not-png]
+PASSED tests/test_lesson007.py::test_invalid_image_writes_nothing[wrong-size]
+PASSED tests/test_lesson007.py::test_protect_source
+PASSED tests/test_lesson007.py::test_tool_requires_result
+PASSED tests/test_lesson007.py::test_simulated_image_selection
+SKIPPED [1] tests/test_lesson007.py:66: 跳过联调
+13 passed, 1 skipped in 0.32s
+
+此前已通过的真实 API 联调（本轮未重复请求）
+test_live_images · 1 passed, 12 deselected in 27.41s（见 demo-output.txt）
