@@ -1,0 +1,66 @@
+第 08 篇 · 离线入门实验
+
+$ uv run --locked python 00_check_transcript.py
+转写片段 日记应用，工单时期，登录失败的错误码是403
+工单号无法核实，请回听录音
+转写片段 日记应用，今天复查第十七号工单，登录失败的错误码是403
+转写中找到了工单号 17 的依据
+
+2026-12-20 · 此前真实 API 调用摘录
+第一次试录的反例（修改校验前，已弃用）
+日记应用，工单时期，登录失败的错误码是403，请在周五前复测登录，负责人还没确定。
+完整转写已保存 out/transcript.txt
+日记应用，工单时期，登录失败的错误码是403，请在周五前复测登录，负责人还没确定。
+{"ticket_number":"403","code_text":"403","task":"周五前复测登录","owner":null}
+已保存 out/meeting.json
+
+转写把“工单十七”写成“工单时期”，提取又把错误码当成了工单号。
+现版本遇到这组数据会拒绝导出，提示回听。以下记录来自重新录制的样本。
+
+$ uv run --locked python 01_make_audio.py
+已合成 out/meeting.wav
+
+$ uv run --locked python 02_transcribe.py
+日记应用，今天复查第十七号工单，登录失败的错误码是403，请在周五前复测登录，负责人还没确定。
+完整转写已保存 out/transcript.txt
+
+首次提取未通过引文核对。调整引文首尾标点处理后，直接复用保存的同一份转写稿。
+
+$ uv run --locked python 03_extract.py
+{"ticket_number":"17","code_text":"403","task":"复测登录","owner":null}
+已保存 out/meeting.json
+
+人工核对发现任务摘录缺了“周五前”。原文仍保留期限，本次结果不能直接派单。
+
+第 08 篇 · 离线模拟流式转写
+
+$ uv run --locked python 02b_stream_events.py
+['周五']
+周五前复测。
+
+第 08 篇 · 离线核对期限和工单号
+
+本篇的 samples/meeting.json 保留了漏掉期限的提取结果。
+$ uv run --locked python 03b_check_deadline.py
+复测登录
+True
+False
+None
+
+另一次提取使用同一份转写稿，任务保留了期限。以下命令读取当时的本地结果。
+$ uv run --locked python 03b_check_deadline.py --input out/meeting.json
+周五前复测登录
+True
+True
+None
+
+$ uv run --locked python 03c_check_ticket_number.py
+工单时期 工单号无法核实，请回听录音
+第十七号工单 工单号核对通过
+第一千零十七号工单 工单号无法核实，请回听录音
+
+第 08 篇 · 非流式脚本的本地模拟
+
+01b_transcribe_once.py 使用 SDK 的本地模拟响应核对打印结果，未向服务端发送音频。
+以下文字由测试提供，实际转写内容取决于录音和模型返回。
+第十七号工单，周五前复测登录。

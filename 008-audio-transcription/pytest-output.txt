@@ -1,0 +1,96 @@
+第 08 篇 · 非流式转写、期限与完整编号核对（新增用例及本轮汇总）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
+PASSED tests/test_lesson008.py::test_transcribe_once_prints_without_saving
+PASSED tests/test_lesson008.py::test_deadline_demo_uses_shared_sample
+PASSED tests/test_lesson008.py::test_deadline_demo_custom_input[kept]
+PASSED tests/test_lesson008.py::test_deadline_demo_custom_input[null]
+PASSED tests/test_lesson008.py::test_ticket_number_demo
+SKIPPED [1] tests/test_lesson008.py:111: 跳过联调
+33 passed, 1 skipped in 0.51s
+
+第 08 篇 · 流式转写离线演示复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
+PASSED tests/test_lesson008.py::test_use_done_once
+PASSED tests/test_lesson008.py::test_stream_events_demo
+SKIPPED [1] tests/test_lesson008.py:109: 跳过联调
+28 passed, 1 skipped in 0.43s
+
+第 08 篇 · 2026-12-27 期限出处复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
+PASSED tests/test_lesson008.py::test_use_done_once
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end0]
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end1]
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end2]
+PASSED tests/test_lesson008.py::test_no_audio_frames
+PASSED tests/test_lesson008.py::test_empty_synthesis_does_not_block_retry
+PASSED tests/test_lesson008.py::test_blank_input
+PASSED tests/test_lesson008.py::test_misheard_ticket[403]
+PASSED tests/test_lesson008.py::test_misheard_ticket[17]
+PASSED tests/test_lesson008.py::test_misheard_ticket[None]
+PASSED tests/test_lesson008.py::test_complete_ticket_number[ordinal]
+PASSED tests/test_lesson008.py::test_complete_ticket_number[spaces]
+PASSED tests/test_lesson008.py::test_complete_ticket_number[after-label]
+PASSED tests/test_lesson008.py::test_complete_ticket_number[number-label]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[chinese-suffix]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[suffix]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[chinese-prefix]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[prefix]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[two-tickets]
+PASSED tests/test_lesson008.py::test_unsupported_owner[invented]
+PASSED tests/test_lesson008.py::test_unsupported_owner[blank]
+PASSED tests/test_lesson008.py::test_local_transcripts_distinguish_ticket_number
+PASSED tests/test_lesson008.py::test_deadline_evidence[literal]
+PASSED tests/test_lesson008.py::test_deadline_evidence[missing]
+PASSED tests/test_lesson008.py::test_deadline_evidence[invented]
+PASSED tests/test_lesson008.py::test_deadline_evidence[empty]
+PASSED tests/test_lesson008.py::test_deadline_evidence[blank]
+SKIPPED [1] tests/test_lesson008.py:109: 跳过联调
+27 passed, 1 skipped in 0.74s
+
+第 08 篇 · 2026-12-26 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
+PASSED tests/test_lesson008.py::test_use_done_once
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end0]
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end1]
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end2]
+PASSED tests/test_lesson008.py::test_no_audio_frames
+PASSED tests/test_lesson008.py::test_empty_synthesis_does_not_block_retry
+PASSED tests/test_lesson008.py::test_blank_input
+PASSED tests/test_lesson008.py::test_misheard_ticket[403]
+PASSED tests/test_lesson008.py::test_misheard_ticket[17]
+PASSED tests/test_lesson008.py::test_misheard_ticket[None]
+PASSED tests/test_lesson008.py::test_complete_ticket_number[ordinal]
+PASSED tests/test_lesson008.py::test_complete_ticket_number[spaces]
+PASSED tests/test_lesson008.py::test_complete_ticket_number[after-label]
+PASSED tests/test_lesson008.py::test_complete_ticket_number[number-label]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[chinese-suffix]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[suffix]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[chinese-prefix]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[prefix]
+PASSED tests/test_lesson008.py::test_reject_partial_or_ambiguous_number[two-tickets]
+PASSED tests/test_lesson008.py::test_unsupported_owner[invented]
+PASSED tests/test_lesson008.py::test_unsupported_owner[blank]
+PASSED tests/test_lesson008.py::test_local_transcripts_distinguish_ticket_number
+SKIPPED [1] tests/test_lesson008.py:107: 跳过联调
+22 passed, 1 skipped in 0.30s
+
+第 08 篇 · 2026-12-20 离线复核（摘要）
+$ env -u OPENAI_API_KEY SKIP_LIVE_TESTS=1 uv run --locked --offline pytest -q -rA
+PASSED tests/test_lesson008.py::test_use_done_once
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end0]
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end1]
+PASSED tests/test_lesson008.py::test_no_transcript_from_preview[end2]
+PASSED tests/test_lesson008.py::test_no_audio_frames
+PASSED tests/test_lesson008.py::test_empty_synthesis_does_not_block_retry
+PASSED tests/test_lesson008.py::test_blank_input
+PASSED tests/test_lesson008.py::test_misheard_ticket[403]
+PASSED tests/test_lesson008.py::test_misheard_ticket[17]
+PASSED tests/test_lesson008.py::test_misheard_ticket[None]
+PASSED tests/test_lesson008.py::test_unsupported_owner[invented]
+PASSED tests/test_lesson008.py::test_unsupported_owner[blank]
+PASSED tests/test_lesson008.py::test_local_transcripts_distinguish_ticket_number
+SKIPPED [1] tests/test_lesson008.py:80: 跳过联调
+13 passed, 1 skipped in 0.33s
+
+此前已通过的真实 API 联调（本轮未重复请求）
+PASSED tests/test_lesson008.py::test_live_notes
